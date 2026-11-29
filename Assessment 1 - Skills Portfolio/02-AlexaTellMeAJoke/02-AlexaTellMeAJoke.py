@@ -6,6 +6,7 @@ import random, os #using random so that the jokes are not repeated in the same o
 pygame.mixer.init() 
 
 joke = Tk()
+joke.iconbitmap("humor.ico") #adding the icon
 joke.title("Alexa The Joke Assistant")
 joke.geometry("700x420")
 joke.resizable(False, False)
