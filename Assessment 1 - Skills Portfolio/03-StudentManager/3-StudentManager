@@ -1,0 +1,20 @@
+import os
+import tkinter as tk
+from tkinter import ttk
+from tkinter import messagebox
+from PIL import Image, ImageTk
+
+# colours and font
+CREAM = "#EFE6DD"
+NAVY = "#123552"
+BLUE = "#1D4D73"
+BEIGE = "#EAE0D5"
+FONT = "Trebuchet MS"
+
+# files
+folder = os.path.dirname(os.path.abspath(__file__))
+data_file = os.path.join(folder, "studentMarks.txt")
+image_file = os.path.join(folder, "Startscreen.png")
+
+students = []
+
