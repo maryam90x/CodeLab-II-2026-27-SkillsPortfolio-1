@@ -2,8 +2,7 @@ from tkinter import *
 from tkinter import messagebox
 from PIL import ImageTk, Image #used for images
 import random #importing random module to generate random questions in the quiz
-
-# Using different fonts for display/notes
+# ======================== Using different fonts for display/notes ========================
 Main_FONT = "Covered By Your Grace"
 Secondary_FONT = "Shadows Into Light"
 clean_FONT = "Segoe UI"
@@ -12,11 +11,9 @@ quiz.iconbitmap("calulator.ico") #adding the icon
 quiz.title("Math Quiz")
 quiz.geometry("700x414")
 quiz.resizable(False, False) #so the user cannot resize the window
-
-#  variables names
+#======================== variables names ========================
 mode, question_num, score, tries, ans = 1, 0, 0, 1, 0
-
-# Load backgrounding images
+# ======================== Load backgrounding images ========================
 bg_main = ImageTk.PhotoImage(Image.open("mathbg.jpg").resize((700, 414)))#main background and its resizing
 bgs = {
     1: ImageTk.PhotoImage(Image.open("mathbg1.jpg").resize((700, 414))),
@@ -24,7 +21,6 @@ bgs = {
     3: ImageTk.PhotoImage(Image.open("mathbg3.jpg").resize((700, 414))),
 }
 card_colors = {1: "#FFF8EB", 2: "#F0F7F4", 3: "#FDF2F8"}
-
 def set_note(show): #function for instruction note, so user can understand the rules of the quiz
     if show:
         note_label.place(x=350, y=355, anchor="center")
@@ -34,8 +30,7 @@ def set_note(show): #function for instruction note, so user can understand the r
         note_button.config(text="ⓘ Click here for instructions")
 def go_home():
     set_note(False)
-    home_frame.tkraise()
-    
+    home_frame.tkraise() 
 def start_mode(level):
     global mode, question_num, score
     mode, question_num, score = level, 0, 0
@@ -47,8 +42,7 @@ def start_mode(level):
     mode_label.config(text={1: "Easy Mode", 2: "Medium Mode", 3: "Hard Mode"}[level], bg=card_colors[level])  #to update the text of the mode every question
     for w in (info_label, q_label, fb_label): w.config(bg=card_colors[level]) #labels by difficulty
     next_question()
-
-#fucntion to generate the next question and update the quiz
+#==================== fucntion to generate the next question and update the quiz ========================
 def next_question():
     global question_num, tries, ans #made it global so it can be used in other functions
     if question_num >= 10: #calculation and giving a different message based on the score
@@ -60,7 +54,6 @@ def next_question():
         end_msg.config(text=msg)
         end_frame.tkraise()
         return
-    
     # Adapted from:
     # Google (2026) Gemini [Large language model]. Available at: https://google.com (Generated: 23 November 2026).
     # Prompt used: "how can I generate random math questions based on difficulty level?"
@@ -72,7 +65,7 @@ def next_question():
     a, b = random.randint(low, high), random.randint(low, high)
     op = random.choice(["+", "-"])
     ans = a + b if op == "+" else a - b
-#variables for the labels and entry box so the user input is entered and the question is diaplayed
+    #variables for the labels and entry box so the user input is entered and the question is diaplayed
     info_label.config(text=f"Question {question_num}/10  |  Score: {score}  |  Try {tries}/2")
     q_label.config(text=f"{a} {op} {b} =")
     fb_label.config(text="")
@@ -85,7 +78,6 @@ def check_ans(_event=None): #so enter button doesnt crash
     except ValueError:
         fb_label.config(text="Type a whole number please!", fg="#9e2a2b")
         return
-
     if guess == ans:
         pts = 10 if tries == 1 else 5
         score += pts
@@ -99,8 +91,7 @@ def check_ans(_event=None): #so enter button doesnt crash
     else:
         messagebox.showinfo("Almost!", f"No worries! The answer was {ans}.")
         next_question()
-
-# Home Screen
+#======================== Home Screen ========================
 home_frame = Frame(quiz)
 home_frame.place(x=0, y=0, width=700, height=414)
 c_home = Canvas(home_frame, width=700, height=414, highlightthickness=0)
@@ -128,7 +119,7 @@ note_label = Label(
         "4. You can quit the quiz any time in the middle of the quiz."
     ),bg="#EAF4F4",fg="#2b2640",font=(clean_FONT, 10),wraplength=400,justify="left",padx=10,pady=8,)
 
-# Quiz Screen
+# ======================== Quiz Screen ========================
 quiz_frame = Frame(quiz)
 quiz_frame.place(x=0, y=0, width=700, height=414)
 quiz_bg = Canvas(quiz_frame, width=700, height=414, highlightthickness=0)
@@ -151,7 +142,7 @@ fb_label.pack(pady=(0, 6))
 Button(box, text="Submit", command=check_ans, bg="#CDB4DB", activebackground="#BFA2DB", fg="#2b2640", font=(clean_FONT, 11, "bold"), width=13, cursor="hand2").pack(pady=(0, 6))
 Button(box, text="Go Back", command=go_home, bg="#BDE0FE", activebackground="#A2D2FF", fg="#2b2640", font=(clean_FONT, 11, "bold"), width=13, cursor="hand2").pack()
 
-# End Screen
+# ======================== End Screen ========================
 end_frame = Frame(quiz)
 end_frame.place(x=0, y=0, width=700, height=414)
 c_end = Canvas(end_frame, width=700, height=414, highlightthickness=0)
