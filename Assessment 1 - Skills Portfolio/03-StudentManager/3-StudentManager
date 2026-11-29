@@ -16,13 +16,29 @@ folder = os.path.dirname(os.path.abspath(__file__))
 data_file = os.path.join(folder, "studentMarks.txt")
 image_file = os.path.join(folder, "Startscreen.png")
 
-students = []
+#Main Program
+student = tk.Tk()
+student.title("Student Manager")
+student.iconbitmap(os.path.join(folder, "records.ico"))   # Adapted from:
+    # Google (2026) Gemini [Large language model]. Available at: https://google.com (Generated: 29 November 2026).
+    # Prompt used: "Why is my icon not working?"
+student.geometry("960x640")
+student.minsize(860, 560)
+student.configure(bg=CREAM)
 
-# ---------- saving the file ----------
+style = ttk.Style()
+style.theme_use("clam")
+style.configure("Treeview", background="white", foreground=NAVY, rowheight=29, font=(FONT, 10))
+style.configure("Treeview.Heading", background=NAVY, foreground=CREAM, font=(FONT, 10, "bold"))
+style.map("Treeview.Heading", background=[("active", NAVY)])   # no hover colour on the headings
+
+records = []
+
+# file safe function
 def save_data():
     file = open(data_file, "w")
-    file.write(str(len(students)) + "\n")
-    for s in students:
+    file.write(str(len(records)) + "\n")
+    for s in records:
         file.write(str(s["code"]) + "," + s["name"] + ",")
         file.write(str(s["course_work1"]) + "," + str(s["course_work2"]) + "," + str(s["course_work3"]) + ",")
         file.write(str(s["exam"]) + "\n")
@@ -59,7 +75,7 @@ def get_code(s):
 
 def find_student(text):
     text = text.split(" - ")[0].strip()   # "1234 - Amy" becomes "1234"
-    for s in students:
+    for s in records:
         if str(s["code"]) == text:
             return s
         if s["name"].lower() == text.lower():
@@ -92,7 +108,7 @@ def make_student_box(text):
     global student_box
     make_label(popup, text, 9).pack(anchor="w", padx=16, pady=(14, 4))
     names = []
-    for s in students:
+    for s in records:
         names.append(str(s["code"]) + " - " + s["name"])
     student_box = ttk.Combobox(popup, values=names, width=40)
     student_box.pack(padx=16)
@@ -149,7 +165,7 @@ def coursework_text(s):
 
 # First four main options
 def view_all():
-    show_table(students, "All Student Records", "Loaded from studentMarks.txt")
+    show_table(records, "All Student Records", "Loaded from studentMarks.txt")
 
 def view_one():
     make_popup("View Student Record", "370x180")
@@ -164,30 +180,30 @@ def show_record():
     popup.destroy()
     show_table([s], "Individual Record", coursework_text(s))
 
-def students_with_total(score):
+def records_with_total(score):
     rows = []
-    for s in students:
+    for s in records:
         if get_total(s) == score:
             rows.append(s)
     return rows
 
 def show_highest():
-    if len(students) == 0:
+    if len(records) == 0:
         return
-    best = get_total(students[0])
-    for s in students:
+    best = get_total(records[0])
+    for s in records:
         if get_total(s) > best:
             best = get_total(s)
-    show_table(students_with_total(best), "Highest Total Score", "Top score: " + str(best) + " / 160")
+    show_table(records_with_total(best), "Highest Total Score", "Top score: " + str(best) + " / 160")
 
 def show_lowest():
-    if len(students) == 0:
+    if len(records) == 0:
         return
-    worst = get_total(students[0])
-    for s in students:
+    worst = get_total(records[0])
+    for s in records:
         if get_total(s) < worst:
             worst = get_total(s)
-    show_table(students_with_total(worst), "Lowest Total Score", "Lowest score: " + str(worst) + " / 160")
+    show_table(records_with_total(worst), "Lowest Total Score", "Lowest score: " + str(worst) + " / 160")
 
 # ---------- menu option 5: sort ----------
 def sort_records():
@@ -207,11 +223,11 @@ def sort_records():
 #extention task functions
 def apply_sort():
     if sort_choice.get() == "total":
-        result = sorted(students, key=get_total)
+        result = sorted(records, key=get_total)
     elif sort_choice.get() == "name":
-        result = sorted(students, key=get_name)
+        result = sorted(records, key=get_name)
     else:
-        result = sorted(students, key=get_code)
+        result = sorted(records, key=get_code)
     if order_choice.get() == "desc":
         result.reverse()
     popup.destroy()
@@ -258,7 +274,7 @@ def save_new():
     if not is_valid(code, name, course_work1, course_work2, course_work3, exam):
         messagebox.showerror("Invalid", "Check code (unique, 1000-9999), name, course_work (0-20), exam (0-100).", parent=popup)
         return
-    students.append({"code": code, "name": name, "course_work1": course_work1, "course_work2": course_work2, "course_work3": course_work3, "exam": exam})
+    records.append({"code": code, "name": name, "course_work1": course_work1, "course_work2": course_work2, "course_work3": course_work3, "exam": exam})
     save_data()
     popup.destroy()
     view_all()
@@ -275,7 +291,7 @@ def delete_record():
         messagebox.showwarning("Not Found", "Student not found.", parent=popup)
         return
     if messagebox.askyesno("Confirm Delete", "Delete " + s["name"] + "?", parent=popup):
-        students.remove(s)
+        records.remove(s)
         save_data()
         popup.destroy()
         view_all()
@@ -338,36 +354,24 @@ def save_changes():
         popup.destroy()
         show_table([s], "8. Updated Record", coursework_text(s))
 
-#Main Program
-student = tk.Tk()
-student.title("Student Manager")
-student.iconbitmap("records")
-student.geometry("960x640")
-student.minsize(860, 560)
-student.configure(bg=CREAM)
 
-style = ttk.Style()
-style.theme_use("clam")
-style.configure("Treeview", background="white", foreground=NAVY, rowheight=29, font=(FONT, 10))
-style.configure("Treeview.Heading", background=NAVY, foreground=CREAM, font=(FONT, 10, "bold"))
-style.map("Treeview.Heading", background=[("active", NAVY)])   # no hover colour on the headings
 
 # ---------- read the student file ----------
 if os.path.exists(data_file):
-    file = open(data_file, "r")
-    lines = file.readlines()
-    file.close()
+    with open(data_file, "r", encoding="utf-8") as file:
+        lines = file.readlines()
     for line in lines[1:]:   # skip the first line (number of students)
         parts = line.strip().split(",")
         if len(parts) == 6:
-            student = {}
-            student["code"] = int(parts[0])
-            student["name"] = parts[1].strip()
-            student["course_work1"] = int(parts[2])
-            student["course_work2"] = int(parts[3])
-            student["course_work3"] = int(parts[4])
-            student["exam"] = int(parts[5])
-            students.append(student)
+            record = {
+                "code": int(parts[0]),
+                "name": parts[1].strip(),
+                "course_work1": int(parts[2]),
+                "course_work2": int(parts[3]),
+                "course_work3": int(parts[4]),
+                "exam": int(parts[5]),
+            }
+            records.append(record)
 else:
     messagebox.showerror("Missing File", "studentMarks.txt not found.")
 
