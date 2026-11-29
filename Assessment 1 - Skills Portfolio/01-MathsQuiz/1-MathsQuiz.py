@@ -24,7 +24,7 @@ bgs = {
     3: ImageTk.PhotoImage(Image.open("mathbg3.jpg").resize((700, 414))),
 }
 card_colors = {1: "#FFF8EB", 2: "#F0F7F4", 3: "#FDF2F8"}
-# AI assistance (Google Gemini): Used to simplify the instructions popup into a single function using .winfo_ismapped()
+
 def set_note(show): #function for instruction note, so user can understand the rules of the quiz
     if show:
         note_label.place(x=350, y=355, anchor="center")
@@ -41,8 +41,9 @@ def start_mode(level):
     mode, question_num, score = level, 0, 0
     quiz_bg.itemconfig(bg_item, image=bgs[level])
     box.config(bg=card_colors[level])
-    # AI assistance (Google Gemini): Used to update a single reusable quiz frame and add the difficulty mode_label
-    # Prompt: "give me a label i can add in each frame card"
+      # Adapted from:
+    # Google (2026) Gemini [Large language model]. Available at: https://google.com (Generated: 23 November 2026).
+    # Prompt used: "give me a label i can add in each frame card"
     mode_label.config(text={1: "Easy Mode", 2: "Medium Mode", 3: "Hard Mode"}[level], bg=card_colors[level])  #to update the text of the mode every question
     for w in (info_label, q_label, fb_label): w.config(bg=card_colors[level]) #labels by difficulty
     next_question()
@@ -60,9 +61,11 @@ def next_question():
         end_frame.tkraise()
         return
     
-#variables for the questions based on difficulty level
-#                               AI assistance (Google Gemini): Used to create game logic
-#                               Prompt: "how can I generate random math questions based on difficulty level?"
+    # Adapted from:
+    # Google (2026) Gemini [Large language model]. Available at: https://google.com (Generated: 23 November 2026).
+    # Prompt used: "how can I generate random math questions based on difficulty level?"
+
+    #variables for the questions based on difficulty level
     question_num += 1
     tries = 1
     low, high = (0, 9) if mode == 1 else (10, 99) if mode == 2 else (1000, 9999) #number range by mode: 1-digit, 2-digit, or 4-digit
@@ -112,6 +115,9 @@ Button(home_frame, text="Hard Mode", command=lambda: start_mode(3), bg="#FFD6E0"
 #instruction button
 note_button = Label(home_frame, text="ⓘ Click here for instructions", bg="#FFFDF7", fg="#3b3561", font=(clean_FONT, 10, "underline"), cursor="hand2")
 note_button.place(x=350, y=304, anchor="center")
+# Adapted from:
+# Google (2026) Gemini [Large language model]. Available at: https://google.com (Generated: 24 November 2026).
+# Used to toggle the instruction note visibility with .winfo_ismapped()
 note_button.bind("<Button-1>", lambda _e: set_note(not note_label.winfo_ismapped()))
 note_label = Label(
     home_frame,
