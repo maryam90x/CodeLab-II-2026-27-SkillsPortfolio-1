@@ -48,7 +48,8 @@ if os.path.exists(data_file):
             student["cw3"] = int(parts[4])
             student["exam"] = int(parts[5])
             students.append(student)
-    
+else:
+    messagebox.showerror("Missing File", "studentMarks.txt not found.")
 # ---------- start screen ----------
 start_frame = tk.Frame(window, bg=CREAM)
 box = tk.Frame(start_frame, bg=CREAM)
@@ -63,3 +64,54 @@ else:
     make_label(box, "Welcome To Student Manager", 30).pack()
 
 make_button(box, "Start Tracking", start_tracking, NAVY).pack(pady=12)
+# ---------- records screen ----------
+app_frame = tk.Frame(window, bg=CREAM)
+
+# sidebar
+bar = tk.Frame(app_frame, bg=NAVY, width=230, padx=12, pady=14)
+bar.pack(side="left", fill="y")
+bar.pack_propagate(False)
+tk.Label(bar, text="Student Manager", bg=NAVY, fg=CREAM, font=(FONT, 15, "bold")).pack(anchor="w")
+
+tk.Label(bar, text="CORE MENU", bg=NAVY, fg="#A8BFD1", font=(FONT, 8, "bold")).pack(anchor="w", pady=(10, 3))
+make_button(bar, "1. View All Records", view_all, BLUE).pack(fill="x", pady=2)
+make_button(bar, "2. View Student Record", view_one, BLUE).pack(fill="x", pady=2)
+make_button(bar, "3. Highest Total Score", show_highest, BLUE).pack(fill="x", pady=2)
+make_button(bar, "4. Lowest Total Score", show_lowest, BLUE).pack(fill="x", pady=2)
+
+tk.Label(bar, text="EXTENSION MENU", bg=NAVY, fg="#A8BFD1", font=(FONT, 8, "bold")).pack(anchor="w", pady=(10, 3))
+make_button(bar, "5. Sort Records", sort_records, BLUE).pack(fill="x", pady=2)
+make_button(bar, "6. Add Student", add_student, BLUE).pack(fill="x", pady=2)
+make_button(bar, "7. Delete Student", delete_student, BLUE).pack(fill="x", pady=2)
+make_button(bar, "8. Update Student", update_student, BLUE).pack(fill="x", pady=2)
+
+make_button(bar, "← Start Screen", show_start_screen, BLUE).pack(side="bottom", fill="x")
+
+# main area with the titles, table and summary
+main = tk.Frame(app_frame, bg=CREAM, padx=20, pady=16)
+main.pack(side="right", fill="both", expand=True)
+
+title_label = make_label(main, "", 18)
+title_label.pack(anchor="w")
+sub_label = make_label(main, "", 9)
+sub_label.pack(anchor="w", pady=(2, 10))
+summary_label = tk.Label(main, bg=BEIGE, fg=NAVY, font=(FONT, 9, "bold"), padx=12, pady=8, anchor="w")
+summary_label.pack(side="bottom", fill="x", pady=(10, 0))
+
+headings = ["Student Name", "Student No.", "Coursework (/60)", "Exam (/100)", "Overall %", "Grade"]
+table = ttk.Treeview(main, columns=headings, show="headings")
+for h in headings:
+    table.heading(h, text=h)
+    table.column(h, width=110, anchor="center")
+table.column("Student Name", width=185, anchor="w")
+table.tag_configure("even", background=CREAM)   # striped rows
+table.tag_configure("odd", background="#F7F1EB")
+
+scrollbar = ttk.Scrollbar(main, command=table.yview)
+table.configure(yscrollcommand=scrollbar.set)
+table.pack(side="left", fill="both", expand=True)
+scrollbar.pack(side="right", fill="y")
+
+# ---------- start the program ----------
+show_start_screen()
+window.mainloop()
