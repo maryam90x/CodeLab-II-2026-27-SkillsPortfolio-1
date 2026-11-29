@@ -2,19 +2,20 @@ from tkinter import *
 from tkinter import messagebox
 from PIL import ImageTk, Image #used for images
 import random #importing random module to generate random questions in the quiz
+
 # Using different fonts for display/notes
 Main_FONT = "Covered By Your Grace"
 Secondary_FONT = "Shadows Into Light"
 clean_FONT = "Segoe UI"
-root = Tk()
-root.bitmap("calulator.ico") #setting the icon of the window
-root.bitmapsize(32, 32) #setting the size of the icon
-root.title("Math Quiz")
-root.geometry("700x414")
-root.iconbitmap("flo.ico")
-root.resizable(False, False) #so the user cannot resize the window
+quiz = Tk()
+quiz.iconbitmap("calulator.ico") #adding the icon
+quiz.title("Math Quiz")
+quiz.geometry("700x414")
+quiz.resizable(False, False) #so the user cannot resize the window
+
 #  variables names
 mode, question_num, score, tries, ans = 1, 0, 0, 1, 0
+
 # Load backgrounding images
 bg_main = ImageTk.PhotoImage(Image.open("mathbg.jpg").resize((700, 414)))#main background and its resizing
 bgs = {
@@ -45,6 +46,7 @@ def start_mode(level):
     mode_label.config(text={1: "Easy Mode", 2: "Medium Mode", 3: "Hard Mode"}[level], bg=card_colors[level])  #to update the text of the mode every question
     for w in (info_label, q_label, fb_label): w.config(bg=card_colors[level]) #labels by difficulty
     next_question()
+
 #fucntion to generate the next question and update the quiz
 def next_question():
     global question_num, tries, ans #made it global so it can be used in other functions
@@ -57,9 +59,10 @@ def next_question():
         end_msg.config(text=msg)
         end_frame.tkraise()
         return
+    
 #variables for the questions based on difficulty level
-#                                                        AI assistance (Google Gemini): Used to create game logic
-#                                                        Prompt: "how can I generate random math questions based on difficulty level?"
+#                               AI assistance (Google Gemini): Used to create game logic
+#                               Prompt: "how can I generate random math questions based on difficulty level?"
     question_num += 1
     tries = 1
     low, high = (0, 9) if mode == 1 else (10, 99) if mode == 2 else (1000, 9999) #number range by mode: 1-digit, 2-digit, or 4-digit
@@ -95,7 +98,7 @@ def check_ans(_event=None): #so enter button doesnt crash
         next_question()
 
 # Home Screen
-home_frame = Frame(root)
+home_frame = Frame(quiz)
 home_frame.place(x=0, y=0, width=700, height=414)
 c_home = Canvas(home_frame, width=700, height=414, highlightthickness=0)
 c_home.place(x=0, y=0)
@@ -120,7 +123,7 @@ note_label = Label(
     ),bg="#EAF4F4",fg="#2b2640",font=(clean_FONT, 10),wraplength=400,justify="left",padx=10,pady=8,)
 
 # Quiz Screen
-quiz_frame = Frame(root)
+quiz_frame = Frame(quiz)
 quiz_frame.place(x=0, y=0, width=700, height=414)
 quiz_bg = Canvas(quiz_frame, width=700, height=414, highlightthickness=0)
 quiz_bg.place(x=0, y=0)
@@ -143,7 +146,7 @@ Button(box, text="Submit", command=check_ans, bg="#CDB4DB", activebackground="#B
 Button(box, text="Go Back", command=go_home, bg="#BDE0FE", activebackground="#A2D2FF", fg="#2b2640", font=(clean_FONT, 11, "bold"), width=13, cursor="hand2").pack()
 
 # End Screen
-end_frame = Frame(root)
+end_frame = Frame(quiz)
 end_frame.place(x=0, y=0, width=700, height=414)
 c_end = Canvas(end_frame, width=700, height=414, highlightthickness=0)
 c_end.place(x=0, y=0)
@@ -160,4 +163,4 @@ Button(end_box, text="Play Again", command=go_home, bg="#FFD6E0", activebackgrou
 Button(end_box, text="Go Back", command=go_home, bg="#BDE0FE", activebackground="#A2D2FF", fg="#2b2640", font=(clean_FONT, 11, "bold"), width=15, cursor="hand2").pack()
 7
 home_frame.tkraise()
-root.mainloop()
+quiz.mainloop()
