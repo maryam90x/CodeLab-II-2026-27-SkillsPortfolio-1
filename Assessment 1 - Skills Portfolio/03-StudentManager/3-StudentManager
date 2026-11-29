@@ -48,3 +48,18 @@ if os.path.exists(data_file):
             student["cw3"] = int(parts[4])
             student["exam"] = int(parts[5])
             students.append(student)
+    
+# ---------- start screen ----------
+start_frame = tk.Frame(window, bg=CREAM)
+box = tk.Frame(start_frame, bg=CREAM)
+box.place(relx=0.5, rely=0.5, anchor="center")
+
+if os.path.exists(image_file):
+    picture = Image.open(image_file)
+    picture.thumbnail((740, 360))
+    photo = ImageTk.PhotoImage(picture)
+    tk.Label(box, image=photo, bg=CREAM).pack()
+else:
+    make_label(box, "Welcome To Student Manager", 30).pack()
+
+make_button(box, "Start Tracking", start_tracking, NAVY).pack(pady=12)
