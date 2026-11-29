@@ -7,6 +7,8 @@ Main_FONT = "Covered By Your Grace"
 Secondary_FONT = "Shadows Into Light"
 clean_FONT = "Segoe UI"
 root = Tk()
+root.bitmap("calulator.ico") #setting the icon of the window
+root.bitmapsize(32, 32) #setting the size of the icon
 root.title("Math Quiz")
 root.geometry("700x414")
 root.iconbitmap("flo.ico")
