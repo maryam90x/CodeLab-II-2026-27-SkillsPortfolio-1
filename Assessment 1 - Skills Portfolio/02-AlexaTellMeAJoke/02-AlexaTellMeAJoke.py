@@ -3,7 +3,9 @@ from PIL import ImageTk, Image
 import pygame #imported this to play audio file
 import random, os #using random so that the jokes are not repeated in the same order every time
 
-pygame.mixer.init() 
+pygame.mixer.init() # Reference:
+# ProgrammingKnowledge (2022) PyGame Tutorial For Beginners - Mixer and Music module. 
+# 12 August. Available at: https://youtu.be/zKG89idOYZ0?si=f7KLH1_BngM69OjD (Accessed: 23 November 2026).
 
 joke = Tk()
 joke.iconbitmap("humor.ico") #adding the icon
@@ -28,7 +30,9 @@ current_punchline = ""
 button_FONT = ("Segoe UI", 10, "bold") 
 button_W = 14
 
-def play_punchline_sound():
+def play_punchline_sound(): # Reference:
+# ProgrammingKnowledge (2022) PyGame Tutorial For Beginners - Mixer and Music module. 
+# 12 August. Available at: https://youtu.be/zKG89idOYZ0?si=f7KLH1_BngM69OjD (Accessed: 23 November 2026).
     if os.path.exists(audio_file):
         pygame.mixer.music.load(audio_file)
         pygame.mixer.music.play()
@@ -92,8 +96,8 @@ bg_item = canvas.create_image(0, 0, image=bg2, anchor="nw")
 joke_box = Label(joke_frame, text="", bg="#FFF7EC", fg="#3B281E", font=("Segoe UI", 12, "bold"), bd=1, relief="ridge", wraplength=540, justify="center", padx=16, pady=9)
 joke_box.place(x=350, y=42, anchor="center")
 
-# AI assistance (Google Gemini): Used to give all buttons a consistent fixed width, padding, and even bottom alignment
-# Prompt: "Can you help me make the buttons a bit better and one consistent size?"
+# Reference:
+# Google (2026) Gemini. Response to prompt: "Can you help me make the buttons one consistent size?" (Accessed: 23 November 2026)
 punchline_button = Button(joke_frame, text="Show Punchline", command=show_punchline, font=button_FONT, width=button_W, pady=5, bd=1, relief="flat", cursor="hand2")
 next_button = Button(joke_frame, text="Next Joke", command=load_joke, font=button_FONT, width=button_W, pady=5, bd=1, relief="flat", cursor="hand2")
 quit_button2 = Button(joke_frame, text="Quit", command=quit_app, font=button_FONT, width=button_W, pady=5, bd=1, relief="flat", cursor="hand2")
