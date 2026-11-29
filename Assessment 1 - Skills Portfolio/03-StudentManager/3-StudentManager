@@ -18,19 +18,339 @@ image_file = os.path.join(folder, "Startscreen.png")
 
 students = []
 
+# ---------- saving the file ----------
+def save_data():
+    file = open(data_file, "w")
+    file.write(str(len(students)) + "\n")
+    for s in students:
+        file.write(str(s["code"]) + "," + s["name"] + ",")
+        file.write(str(s["course_work1"]) + "," + str(s["course_work2"]) + "," + str(s["course_work3"]) + ",")
+        file.write(str(s["exam"]) + "\n")
+    file.close()
+
+# making calculations
+def get_coursework(s):
+    return s["course_work1"] + s["course_work2"] + s["course_work3"]
+
+def get_total(s):
+    return get_coursework(s) + s["exam"]
+
+def get_percent(s):
+    return get_total(s) / 160 * 100
+
+def get_grade(s):
+    percent = get_percent(s)
+    if percent >= 70:
+        return "A"
+    elif percent >= 60:
+        return "B"
+    elif percent >= 50:
+        return "C"
+    elif percent >= 40:
+        return "D"
+    else:
+        return "F"
+
+def get_name(s):
+    return s["name"].lower()
+
+def get_code(s):
+    return s["code"]
+
+def find_student(text):
+    text = text.split(" - ")[0].strip()   # "1234 - Amy" becomes "1234"
+    for s in students:
+        if str(s["code"]) == text:
+            return s
+        if s["name"].lower() == text.lower():
+            return s
+    return None
+
+# the widgets functions
+def make_label(parent, text, size):
+    return tk.Label(parent, text=text, bg=CREAM, fg=NAVY, font=(FONT, size, "bold"))
+
+def make_button(parent, text, command, colour):
+    return tk.Button(parent, text=text, command=command, bg=colour, fg=CREAM,
+                     activebackground=colour, activeforeground=CREAM,
+                     font=(FONT, 10, "bold"), relief="flat", anchor="w", padx=12, pady=5)
+
+def make_radio(parent, text, variable, value):
+    radio = tk.Radiobutton(parent, text=text, variable=variable, value=value,
+                           bg=CREAM, fg=NAVY, activebackground=CREAM)
+    radio.pack(anchor="w", padx=22)
+    return radio
+
+def make_popup(title, size):
+    global popup
+    popup = tk.Toplevel(student, bg=CREAM)
+    popup.title(title)
+    popup.geometry(size)
+    popup.grab_set()   # the main student can't be clicked until the popup closes
+
+def make_student_box(text):
+    global student_box
+    make_label(popup, text, 9).pack(anchor="w", padx=16, pady=(14, 4))
+    names = []
+    for s in students:
+        names.append(str(s["code"]) + " - " + s["name"])
+    student_box = ttk.Combobox(popup, values=names, width=40)
+    student_box.pack(padx=16)
+
+# switching between screens
+def show_start_screen():
+    app_frame.pack_forget()
+    start_frame.pack(fill="both", expand=True)
+
+def start_tracking():
+    start_frame.pack_forget()
+    app_frame.pack(fill="both", expand=True)
+    view_all()
+
+# showing the table 
+def show_table(rows, title, subtitle):
+    title_label.config(text=title)
+    subtitle_label.config(text=subtitle)
+    for item in table.get_children():   # remove the old rows
+        table.delete(item)
+    for i in range(len(rows)):
+        add_row(rows[i], i)
+    if len(rows) == 0:
+        summary_label.config(text="No records to display.")
+    elif len(rows) == 1:
+        show_one_summary(rows[0])
+    else:
+        show_average(rows)
+
+def add_row(s, number):
+    if number % 2 == 0:
+        stripe = "even"
+    else:
+        stripe = "odd"
+    coursework = str(get_coursework(s)) + " / 60"
+    exam = str(s["exam"]) + " / 100"
+    percent = str(round(get_percent(s), 2)) + "%"
+    table.insert("", "end", values=(s["name"], s["code"], coursework, exam, percent, get_grade(s)), tags=(stripe,))
+
+def show_one_summary(s):
+    text = "Selected: " + s["name"] + " (" + str(s["code"]) + ")"
+    text = text + "   |   Total: " + str(get_total(s)) + " / 160   |   Grade " + get_grade(s)
+    summary_label.config(text=text)
+
+def show_average(rows):
+    total = 0
+    for s in rows:
+        total = total + get_percent(s)
+    average = round(total / len(rows), 2)
+    summary_label.config(text="Summary: " + str(len(rows)) + " student(s)   |   Average: " + str(average) + "%")
+
+def coursework_text(s):
+    return "course_work: " + str(s["course_work1"]) + ", " + str(s["course_work2"]) + ", " + str(s["course_work3"]) + " (each /20)"
+
+# First four main options
+def view_all():
+    show_table(students, "All Student Records", "Loaded from studentMarks.txt")
+
+def view_one():
+    make_popup("View Student Record", "370x180")
+    make_student_box("Select or enter Name / Number:")
+    make_button(popup, "Show Record", show_record, NAVY).pack(pady=14)
+
+def show_record():
+    s = find_student(student_box.get())
+    if s == None:
+        messagebox.showwarning("Not Found", "Student not found.", parent=popup)
+        return
+    popup.destroy()
+    show_table([s], "Individual Record", coursework_text(s))
+
+def students_with_total(score):
+    rows = []
+    for s in students:
+        if get_total(s) == score:
+            rows.append(s)
+    return rows
+
+def show_highest():
+    if len(students) == 0:
+        return
+    best = get_total(students[0])
+    for s in students:
+        if get_total(s) > best:
+            best = get_total(s)
+    show_table(students_with_total(best), "Highest Total Score", "Top score: " + str(best) + " / 160")
+
+def show_lowest():
+    if len(students) == 0:
+        return
+    worst = get_total(students[0])
+    for s in students:
+        if get_total(s) < worst:
+            worst = get_total(s)
+    show_table(students_with_total(worst), "Lowest Total Score", "Lowest score: " + str(worst) + " / 160")
+
+# ---------- menu option 5: sort ----------
+def sort_records():
+    global sort_choice, order_choice
+    make_popup("Sort Records", "330x260")
+    sort_choice = tk.StringVar(value="total")
+    order_choice = tk.StringVar(value="desc")
+    make_label(popup, "Sort By:", 9).pack(anchor="w", padx=16, pady=(12, 2))
+    make_radio(popup, "Overall Score / %", sort_choice, "total")
+    make_radio(popup, "Student Name", sort_choice, "name")
+    make_radio(popup, "Student Number", sort_choice, "code")
+    make_label(popup, "Order:", 9).pack(anchor="w", padx=16, pady=(8, 2))
+    make_radio(popup, "Descending", order_choice, "desc")
+    make_radio(popup, "Ascending", order_choice, "asc")
+    make_button(popup, "Apply Sort", apply_sort, NAVY).pack(pady=10)
+
+#extention task functions
+def apply_sort():
+    if sort_choice.get() == "total":
+        result = sorted(students, key=get_total)
+    elif sort_choice.get() == "name":
+        result = sorted(students, key=get_name)
+    else:
+        result = sorted(students, key=get_code)
+    if order_choice.get() == "desc":
+        result.reverse()
+    popup.destroy()
+    show_table(result, "Sorted Records", "")
+
+#  menu option 6
+def add_student():
+    global entries
+    make_popup("Add Student", "370x400")
+    labels = ["Code (1000-9999):", "Full Name:", "course_work 1 (0-20):", "course_work 2 (0-20):", "course_work 3 (0-20):", "Exam (0-100):"]
+    entries = []
+    for text in labels:
+        make_label(popup, text, 9).pack(anchor="w", padx=18, pady=(6, 0))
+        entry = tk.Entry(popup, width=40)
+        entry.pack(anchor="w", padx=18)
+        entries.append(entry)
+    make_button(popup, "Add & Save", save_new, NAVY).pack(pady=12)
+
+def is_valid(code, name, course_work1, course_work2, course_work3, exam):
+    if find_student(str(code)) != None:
+        return False
+    if code < 1000 or code > 9999:
+        return False
+    if name == "" or "," in name:
+        return False
+    for mark in [course_work1, course_work2, course_work3]:
+        if mark < 0 or mark > 20:
+            return False
+    if exam < 0 or exam > 100:
+        return False
+    return True
+
+def save_new():
+    try:
+        code = int(entries[0].get())
+        course_work1 = int(entries[2].get())
+        course_work2 = int(entries[3].get())
+        course_work3 = int(entries[4].get())
+        exam = int(entries[5].get())
+    except ValueError:
+        messagebox.showerror("Invalid", "Enter valid whole numbers.", parent=popup)
+        return
+    name = entries[1].get().strip()
+    if not is_valid(code, name, course_work1, course_work2, course_work3, exam):
+        messagebox.showerror("Invalid", "Check code (unique, 1000-9999), name, course_work (0-20), exam (0-100).", parent=popup)
+        return
+    students.append({"code": code, "name": name, "course_work1": course_work1, "course_work2": course_work2, "course_work3": course_work3, "exam": exam})
+    save_data()
+    popup.destroy()
+    view_all()
+
+#  menu option 7: delete 
+def delete_student():
+    make_popup("Delete Student", "370x180")
+    make_student_box("Select or enter Name / Number:")
+    make_button(popup, "Delete Record", delete_record, NAVY).pack(pady=14)
+
+def delete_record():
+    s = find_student(student_box.get())
+    if s == None:
+        messagebox.showwarning("Not Found", "Student not found.", parent=popup)
+        return
+    if messagebox.askyesno("Confirm Delete", "Delete " + s["name"] + "?", parent=popup):
+        students.remove(s)
+        save_data()
+        popup.destroy()
+        view_all()
+
+# menu option 8: update 
+def update_student():
+    global field_choice, value_entry
+    make_popup("Update Student", "390x380")
+    make_student_box("1. Select Student:")
+    student_box.bind("<<ComboboxSelected>>", fill_value)
+    make_label(popup, "2. Field to change:", 9).pack(anchor="w", padx=16, pady=(10, 2))
+    field_choice = tk.StringVar(value="name")
+    make_radio(popup, "Name", field_choice, "name").config(command=fill_value)
+    make_radio(popup, "course_work 1 (0-20)", field_choice, "course_work1").config(command=fill_value)
+    make_radio(popup, "course_work 2 (0-20)", field_choice, "course_work2").config(command=fill_value)
+    make_radio(popup, "course_work 3 (0-20)", field_choice, "course_work3").config(command=fill_value)
+    make_radio(popup, "Exam (0-100)", field_choice, "exam").config(command=fill_value)
+    make_label(popup, "3. New Value:", 9).pack(anchor="w", padx=16, pady=(6, 2))
+    value_entry = tk.Entry(popup, width=40)
+    value_entry.pack(anchor="w", padx=16)
+    make_button(popup, "Save Changes", save_changes, NAVY).pack(pady=10)
+
+def fill_value(event=None):
+    # puts the current value of the chosen field in the entry box
+    s = find_student(student_box.get())
+    if s != None:
+        value_entry.delete(0, "end")
+        value_entry.insert(0, str(s[field_choice.get()]))
+
+def change_name(s, value):
+    if value == "" or "," in value:
+        messagebox.showerror("Invalid", "Enter a name without commas.", parent=popup)
+        return False
+    s["name"] = value
+    return True
+
+def change_mark(s, field, value):
+    limit = 20
+    if field == "exam":
+        limit = 100
+    if not value.isdigit() or int(value) > limit:
+        messagebox.showerror("Invalid", "Enter a whole number from 0 to " + str(limit) + ".", parent=popup)
+        return False
+    s[field] = int(value)
+    return True
+
+def save_changes():
+    s = find_student(student_box.get())
+    if s == None:
+        messagebox.showwarning("Not Found", "Select a student.", parent=popup)
+        return
+    field = field_choice.get()
+    value = value_entry.get().strip()
+    if field == "name":
+        changed = change_name(s, value)
+    else:
+        changed = change_mark(s, field, value)
+    if changed:
+        save_data()
+        popup.destroy()
+        show_table([s], "8. Updated Record", coursework_text(s))
+
 #Main Program
-window = tk.Tk()
-window.title("Student Manager")
-window.iconbitmap("records")
-window.geometry("960x640")
-window.minsize(860, 560)
-window.configure(bg=CREAM)
+student = tk.Tk()
+student.title("Student Manager")
+student.iconbitmap("records")
+student.geometry("960x640")
+student.minsize(860, 560)
+student.configure(bg=CREAM)
 
 style = ttk.Style()
 style.theme_use("clam")
 style.configure("Treeview", background="white", foreground=NAVY, rowheight=29, font=(FONT, 10))
 style.configure("Treeview.Heading", background=NAVY, foreground=CREAM, font=(FONT, 10, "bold"))
-style.map("Treeview.Heading", background=[("active", NAVY)])   
+style.map("Treeview.Heading", background=[("active", NAVY)])   # no hover colour on the headings
 
 # ---------- read the student file ----------
 if os.path.exists(data_file):
@@ -43,15 +363,16 @@ if os.path.exists(data_file):
             student = {}
             student["code"] = int(parts[0])
             student["name"] = parts[1].strip()
-            student["cw1"] = int(parts[2])
-            student["cw2"] = int(parts[3])
-            student["cw3"] = int(parts[4])
+            student["course_work1"] = int(parts[2])
+            student["course_work2"] = int(parts[3])
+            student["course_work3"] = int(parts[4])
             student["exam"] = int(parts[5])
             students.append(student)
 else:
     messagebox.showerror("Missing File", "studentMarks.txt not found.")
-# ---------- start screen ----------
-start_frame = tk.Frame(window, bg=CREAM)
+
+# start screen
+start_frame = tk.Frame(student, bg=CREAM)
 box = tk.Frame(start_frame, bg=CREAM)
 box.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -64,8 +385,9 @@ else:
     make_label(box, "Welcome To Student Manager", 30).pack()
 
 make_button(box, "Start Tracking", start_tracking, NAVY).pack(pady=12)
-# ---------- records screen ----------
-app_frame = tk.Frame(window, bg=CREAM)
+
+
+app_frame = tk.Frame(student, bg=CREAM)
 
 # sidebar
 bar = tk.Frame(app_frame, bg=NAVY, width=230, padx=12, pady=14)
@@ -93,8 +415,8 @@ main.pack(side="right", fill="both", expand=True)
 
 title_label = make_label(main, "", 18)
 title_label.pack(anchor="w")
-sub_label = make_label(main, "", 9)
-sub_label.pack(anchor="w", pady=(2, 10))
+subtitle_label = make_label(main, "", 9)
+subtitle_label.pack(anchor="w", pady=(2, 10))
 summary_label = tk.Label(main, bg=BEIGE, fg=NAVY, font=(FONT, 9, "bold"), padx=12, pady=8, anchor="w")
 summary_label.pack(side="bottom", fill="x", pady=(10, 0))
 
@@ -107,11 +429,13 @@ table.column("Student Name", width=185, anchor="w")
 table.tag_configure("even", background=CREAM)   # striped rows
 table.tag_configure("odd", background="#F7F1EB")
 
+
+# Adding scroll bar
 scrollbar = ttk.Scrollbar(main, command=table.yview)
 table.configure(yscrollcommand=scrollbar.set)
 table.pack(side="left", fill="both", expand=True)
 scrollbar.pack(side="right", fill="y")
 
-# ---------- start the program ----------
+
 show_start_screen()
-window.mainloop()
+student.mainloop()
