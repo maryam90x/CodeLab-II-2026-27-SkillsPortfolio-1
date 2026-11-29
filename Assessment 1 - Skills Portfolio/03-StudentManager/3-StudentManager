@@ -18,3 +18,16 @@ image_file = os.path.join(folder, "Startscreen.png")
 
 students = []
 
+#Main Program
+window = tk.Tk()
+window.title("Student Manager")
+window.iconbitmap("records")
+window.geometry("960x640")
+window.minsize(860, 560)
+window.configure(bg=CREAM)
+
+style = ttk.Style()
+style.theme_use("clam")
+style.configure("Treeview", background="white", foreground=NAVY, rowheight=29, font=(FONT, 10))
+style.configure("Treeview.Heading", background=NAVY, foreground=CREAM, font=(FONT, 10, "bold"))
+style.map("Treeview.Heading", background=[("active", NAVY)])   # no hover colour on the headings
