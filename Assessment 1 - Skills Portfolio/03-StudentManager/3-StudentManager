@@ -38,6 +38,9 @@ def save_data():
         file.write(str(s["exam"]) + "\n")
     file.close()
 # making calculations
+# Adapted from:
+    # Google (2026) Gemini [Large language model]. Available at: https://google.com (Generated: 29 November 2026).
+    # Prompt used: "What is the logic behinf these calculations?"
 def get_coursework(s):
     return s["course_work1"] + s["course_work2"] + s["course_work3"]
 def get_total(s):
@@ -276,7 +279,7 @@ def update_student():
     value_entry.pack(anchor="w", padx=16)
     make_button(popup, "Save Changes", save_changes, NAVY).pack(pady=10)
 def fill_value(event=None):
-    # puts the current value of the chosen field in the entry box
+    # puts the current value in the entry box
     s = find_student(student_box.get())
     if s != None:
         value_entry.delete(0, "end")
