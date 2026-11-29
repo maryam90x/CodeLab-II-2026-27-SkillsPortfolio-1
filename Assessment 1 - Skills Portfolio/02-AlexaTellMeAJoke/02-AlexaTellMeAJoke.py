@@ -31,8 +31,7 @@ button_FONT = ("Segoe UI", 10, "bold")
 button_W = 14
 
 def play_punchline_sound(): # Reference:
-# ProgrammingKnowledge (2022) PyGame Tutorial For Beginners - Mixer and Music module. 
-# 12 August. Available at: https://youtu.be/zKG89idOYZ0?si=f7KLH1_BngM69OjD (Accessed: 23 November 2026).
+# ProgrammingKnowledge (2022) PyGame Tutorial For Beginners - Mixer and Music module. 12 August. Available at: https://youtu.be/zKG89idOYZ0?si=f7KLH1_BngM69OjD (Accessed: 23 November 2026).
     if os.path.exists(audio_file):
         pygame.mixer.music.load(audio_file)
         pygame.mixer.music.play()
@@ -45,10 +44,11 @@ def load_joke(): #button function to load a new joke and display the setup
     # Screen 2 
     canvas.itemconfig(bg_item, image=bg2)
     joke_box.config(text=setup.strip() + "?", bg="#FFF7EC", fg="#3B281E")
-
-    punchline_button.config(bg="#FDE2C4", activebackground="#FAD1A1", fg="#3B281E")
-    next_button.config(bg="#F7D6C1", activebackground="#F2C0A2", fg="#3B281E")
-    quit_button2.config(bg="#EDE0D4", activebackground="#DFCFC0", fg="#3B281E")
+    
+    #screen buttons
+    punchline_button.config(bg="#B8EAE6", activebackground="#97DCD6", fg="#0F2C30")
+    next_button.config(bg="#D6F1F5", activebackground="#B8E4EB", fg="#0F2C30")
+    quit_button2.config(bg="#FC7B74", activebackground="#E12C1F", fg="#1F3A3D")
 
     punchline_button.place(x=170, y=382, anchor="center")
     next_button.place(x=350, y=382, anchor="center")
@@ -61,8 +61,8 @@ def show_punchline():
     joke_box.config(text=current_punchline, bg="#FFF5F2", fg="#3A2420")
 
     punchline_button.place_forget()
-    next_button.config(bg="#FAD2D9", activebackground="#F5B8C4", fg="#3A2420")
-    quit_button2.config(bg="#FCE1C8", activebackground="#F8CFA9", fg="#3A2420")
+    next_button.config(bg="#D6F1F5", activebackground="#B8E4EB", fg="#0F2C30")
+    quit_button2.config(bg="#FC7B74", activebackground="#E12C1F", fg="#1F3A3D")
 
     next_button.place(x=250, y=382, anchor="center")
     quit_button2.place(x=450, y=382, anchor="center")
@@ -84,7 +84,7 @@ start_card.place(x=190, y=210, anchor="center")
 Label(start_card, text="Alexa Joke Assistant", bg="#FFFDF7", fg="#263238", font=("Segoe UI", 17, "bold")).pack(pady=(0, 4))
 Label(start_card, text="Ready for a quick laugh?", bg="#FFFDF7", fg="#4F6D7A", font=("Segoe UI", 10)).pack(pady=(0, 12))
 Button(start_card, text="Make me LAUGH!", command=load_joke, bg="#CBE8F7", activebackground="#B2DCF2", fg="#263238", font=button_FONT, width=button_W, pady=5, bd=1, relief="flat", cursor="hand2").pack(pady=(0, 8))
-Button(start_card, text="Quit", command=quit_app, bg="#D8F3DC", activebackground="#BEE7C4", fg="#263238", font=button_FONT, width=button_W, pady=5, bd=1, relief="flat", cursor="hand2").pack()
+Button(start_card, text="Quit", command=quit_app, bg="#FC7B74", activebackground="#E12C1F", fg="#263238", font=button_FONT, width=button_W, pady=5, bd=1, relief="flat", cursor="hand2").pack()
 
 # Screen 2 & 3
 joke_frame = Frame(joke)
